@@ -13,9 +13,11 @@
 function topNow(){window.scrollTo({top:0,behavior:'instant'})}
 e.onclick=async()=>{if(busy||expired)return;busy=true;e.disabled=true;s.classList.add('active');e.classList.add('unsealed');await wait(350);e.classList.add('unfold');await wait(650);e.classList.add('behind');e.classList.add('raised');await wait(850);s.classList.add('fading');await wait(450);s.hidden=true;l.classList.add('visible');topNow();l.focus({preventScroll:true});await wait(650);busy=false};
 close.onclick=async()=>{if(busy||expired)return;busy=true;l.classList.add('leaving');await wait(500);l.classList.remove('visible','leaving');showNote(false);s.hidden=false;topNow();await wait(40);s.classList.remove('fading');await wait(450);e.classList.remove('raised');await wait(850);e.classList.remove('behind');e.classList.remove('unfold');await wait(650);e.classList.remove('unsealed');s.classList.remove('active');await wait(400);e.disabled=false;e.focus({preventScroll:true});busy=false};
-const SUPABASE_URL = 'https://yllvafvku ehpdjkqojwr.supabase.co'.replace(' ', '');
+const SUPABASE_URL = 'https://yllvafvkuehpdjkqojwr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_G889hvOw4okQc2HNPS-l-g_qtx-SbAN';
 const mainCarta = document.getElementById('mainCarta');
+let visitante = localStorage.getItem('carta_visitante_v2');
+if (!visitante) { visitante = crypto.randomUUID(); localStorage.setItem('carta_visitante_v2', visitante); }
 let deadline = 0, timer, checking = false;
 function pantallaFinal(mensaje, definitiva=true){
   if(definitiva){expired=true;clearInterval(timer);document.getElementById('contenidoCarta')?.replaceChildren();}
@@ -31,7 +33,7 @@ async function consultarCarta(){
   try{
     const headers={'apikey':SUPABASE_KEY,'Content-Type':'application/json'};
     if(SUPABASE_KEY.startsWith('eyJ'))headers.Authorization='Bearer '+SUPABASE_KEY;
-    const respuesta=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/abrir_carta',{method:'POST',headers,body:'{}',cache:'no-store'});
+    const respuesta=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/abrir_carta_individual',{method:'POST',headers,body:JSON.stringify({p_visitante:visitante}),cache:'no-store'});
     if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
     const datos=await respuesta.json();
     if(expired)return;
